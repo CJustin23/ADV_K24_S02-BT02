@@ -6,4 +6,50 @@ const tasks = [
 function markDone(list, id) {
   return list.map(t => (t.id === id ? { ...t, done: true } : t));
 }
-module.exports = { tasks, markDone };
+function addTask(list, title, due) {
+  if (typeof title !== 'string') {
+    throw new Error('Tiêu đề phải là chuỗi khác rỗng');
+  }
+  const trimmedTitle = title.trim();
+  if (trimmedTitle.length === 0) {
+    throw new Error('Tiêu đề phải là chuỗi khác rỗng');
+  }
+  if (trimmedTitle.length > 60) {
+    throw new Error('Tiêu đề tối đa 60 ký tự');
+  }
+  if (due !== null) {
+    if (typeof due !== 'string') {
+      throw new Error('Hạn phải là null hoặc ngày có thật dạng YYYY-MM-DD');
+    }
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(due);
+    if (!match) {
+      throw new Error('Hạn phải là null hoặc ngày có thật dạng YYYY-MM-DD');
+    }
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) {
+      throw new Error('Hạn phải là null hoặc ngày có thật dạng YYYY-MM-DD');
+    }
+  }
+  let maxId = 0;
+  for (const task of list) {
+    const idMatch = task && typeof task.id === 'string' ? /^T(\d+)$/.exec(task.id) : null;
+    if (idMatch) {
+      const idNumber = Number(idMatch[1]);
+      if (idNumber > maxId) {
+        maxId = idNumber;
+      }
+    }
+  }
+  const newTask = {
+    id: `T${maxId + 1}`,
+    title: trimmedTitle,
+    due,
+    done: false,
+  };
+  return [...list, newTask];
+}
+module.exports = { tasks, markDone, addTask };
